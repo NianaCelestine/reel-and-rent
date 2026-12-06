@@ -26,6 +26,10 @@ def style(f,h=290):
  return f
 def show(f,key):
  st.plotly_chart(f,use_container_width=True,theme=None,key=key,config={'displayModeBar':'hover','displaylogo':False,'responsive':True})
+def select_points(f,key):
+ f.update_layout(clickmode='event+select',dragmode=False)
+ f.update_traces(selected=dict(marker=dict(opacity=1)),unselected=dict(marker=dict(opacity=.25)),selector=dict(type='scatter'))
+ return st.plotly_chart(f,use_container_width=True,theme=None,key=key,on_select='rerun',selection_mode='points',config={'displayModeBar':False,'displaylogo':False})
 def bars(frame,metric,axis,fmt,chartkey,highlight='All groups',clickable=False):
  labels=frame.display.tolist()
  opacity=[1 if highlight=='All groups' or highlight==l else .28 for l in frame.label]
@@ -56,7 +60,13 @@ with right:
   heading('02','PRODUCTIVITY','Which stock works hardest?')
   order=st.selectbox('Sort groups',['Highest utilization first','Match rental demand'],key='productivity_order')
   p=o.sort_values('rate',ascending=False) if order=='Highest utilization first' else o
-  bars(p,'rate','Rentals per stocked copy','.3f','productivity')
+  f=go.Figure(go.Scatter(x=p.rate,y=p.display,mode='markers+text',marker=dict(color=p.color,size=15),text=p.rate.map(lambda x:f'{x:.3f}'),textposition='middle right',customdata=p[['rentals','copies']],hovertemplate='%{y}<br>%{x:.4f} rentals per copy<br>%{customdata[0]} rentals / %{customdata[1]} copies<extra></extra>'))
+  style(f)
+  f.update_yaxes(categoryorder='array',categoryarray=p.display.tolist(),autorange='reversed')
+  f.update_xaxes(title='Rentals per stocked copy (zoomed scale)',range=[p.rate.min()-.025,p.rate.max()+.045])
+  f.add_vline(x=s.rentals.sum()/s.copies.sum(),line_dash='dot',line_color=MUTED)
+  select_points(f,'productivity_'+str(order))
+  st.caption('Click a dot to highlight it. Dotted line = overall utilization.')
   note(f'{w.rentals} / {w.copies} = {w.rate:.3f}, versus {a.rentals} / {a.copies} = {a.rate:.3f} for {a.label}. Idle copies are included.')
 results=[]
 for v in [w,a]:
@@ -69,25 +79,28 @@ with left:
  with st.container(border=True):
   heading('03','CUSTOMER REACH','Who serves the most customers?')
   st.caption('Distinct customers, not repeat visits.')
-  bars(o.sort_values('customers',ascending=False),'customers','Distinct July customers',',.0f','reach')
+  v=o.copy()
+  f=go.Figure(go.Scatter(x=v.category_name,y=v.store_id.map(lambda x:f'Store {x}'),mode='markers+text',marker=dict(color=v.color,size=v.customers,sizemode='area',sizeref=2*v.customers.max()/76**2,line=dict(color=NAVY,width=[2 if x==w.label else 0 for x in v.label])),text=v.customers.map(lambda x:str(int(x))),textposition='middle center',textfont=dict(color='white',size=13),customdata=v[['rentals','copies','customers']],hovertemplate='%{y} · %{x}<br>%{customdata[2]} distinct customers<br>%{customdata[0]} rentals / %{customdata[1]} copies<extra></extra>'))
+  style(f,270)
+  f.update_xaxes(type='category',categoryorder='array',categoryarray=['Action','Comedy','Family'],range=[-.55,2.55],showgrid=False)
+  f.update_yaxes(type='category',categoryorder='array',categoryarray=['Store 1','Store 2'],range=[1.6,-.6])
+  select_points(f,'reach_bubbles')
+  st.caption('Bubble area represents customer count. Click a bubble to highlight it.')
   note(f'{reach.label} has the broadest reach. {w.label} served {int(w.customers)} customers versus {int(a.customers)} for {a.label}.')
 with right:
  with st.container(border=True):
   heading('04','CATALOG DEPTH','How concentrated is demand?')
   st.caption('Share of all rentals attributable to the three leading titles.')
-  f=go.Figure()
-  labels=[z['label']+(' ★' if i==0 else '') for i,z in enumerate(results)]
-  for j,shade in enumerate([GOLD,'#D5A653','#E8C991']):
-   shares=[100*z['top'].iloc[j].rentals/z['total'] for z in results]
-   names=[z['top'].iloc[j].film_title for z in results]
-   f.add_trace(go.Bar(y=labels,x=shares,orientation='h',name=f'Rank {j+1}',marker_color=shade,customdata=names,hovertemplate='%{y}<br>%{customdata}: %{x:.2f}% of all rentals<extra></extra>'))
-  style(f,190)
-  f.update_layout(barmode='stack',bargap=.5)
-  f.update_yaxes(autorange='reversed')
-  f.update_xaxes(title='Share of all July rentals (%)',range=[0,max(z['share'] for z in results)*1.25],ticksuffix='%')
+  f=make_subplots(rows=1,cols=2,specs=[[{'type':'domain'},{'type':'domain'}]],horizontal_spacing=.10,subplot_titles=['Family ★','Action'])
   for i,z in enumerate(results):
-   f.add_annotation(x=z['share'],y=labels[i],text=f"  {z['share']:.2f}%",showarrow=False,xanchor='left')
-  show(f,'concentration')
+   t=z['top']
+   f.add_trace(go.Pie(labels=t.film_title.tolist()+['All other titles'],values=t.rentals.tolist()+[z['total']-t.rentals.sum()],hole=.70,sort=False,marker=dict(colors=[GOLD,'#D5A653','#E8C991','#E3E1DA'],line=dict(color=PAPER,width=2)),textinfo='none',hovertemplate='%{label}<br>%{value} rentals · %{percent}<extra></extra>'),1,i+1)
+   dom=f.data[-1].domain
+   f.add_annotation(x=sum(dom.x)/2,y=.5,xref='paper',yref='paper',text=f"<b>{z['share']:.2f}%</b>",showarrow=False,font=dict(size=17))
+  style(f,245)
+  f.update_layout(margin=dict(l=8,r=8,t=38,b=8))
+  show(f,'concentration_donuts')
+  st.caption('Gold segments = top three titles; gray = all others. Hover for film details.')
   with st.expander('Inspect the six leading titles'):
    for z in results:
     st.markdown('**'+z['label']+'**')
@@ -107,15 +120,12 @@ with st.container(border=True):
   labels=[z['label']+(' ★' if i==0 else '') for i,z in enumerate(results)]
   vals=[z[k] for z in results for k in ['baseline','adjusted']]
   lo=min(vals)-.004; hi=max(vals)+.009
-  for i,z in enumerate(results):
-   y=labels[i]; rate=z[key]
-   f.add_trace(go.Scatter(x=[lo,rate],y=[y,y],mode='lines',line=dict(color='#D9C8A9' if i==0 else '#D5DBE2',width=5),hoverinfo='skip'))
-   f.add_trace(go.Scatter(x=[rate],y=[y],mode='markers+text',marker=dict(size=15,color=GOLD if i==0 else NAVY,symbol='circle' if i==0 else 'diamond'),text=[f'{rate:.4f}'],textposition='middle right',hovertemplate='%{y}<br>%{x:.4f} rentals per copy<extra></extra>'))
+  f.add_trace(go.Scatter(x=[z[key] for z in results],y=labels,mode='markers+text',marker=dict(size=17,color=[GOLD,NAVY],symbol=['circle','diamond']),text=[f"{z[key]:.4f}" for z in results],textposition='middle right',hovertemplate='%{y}<br>%{x:.4f} rentals per copy<extra></extra>'))
   style(f,205)
   f.update_yaxes(categoryorder='array',categoryarray=labels,autorange='reversed')
   f.update_xaxes(range=[lo,hi],tickformat='.3f',title='Rentals per copy (zoomed scale)')
-  show(f,'sensitivity')
-  st.caption('Fixed zoomed scale across scenarios; lines are guides, not zero-based bars.')
+  select_points(f,'sensitivity_'+key)
+  st.caption('Fixed zoomed scale across scenarios. Click a finalist to highlight it.')
  with detail:
   st.metric('Family advantage over Action',f'{currentgap:.2f}%')
   for z in results:
