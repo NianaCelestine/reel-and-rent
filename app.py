@@ -4,9 +4,41 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from pathlib import Path
 st.set_page_config(page_title='Reel & Rent | July 2005',page_icon='📀',layout='wide')
-NAVY='#13243A'; GOLD='#B77918'; TEAL='#087F83'; INK='#182B40'; MUTED='#526579'; GRID='#E0E7EE'; PAPER='#FFFEFA'; CORAL='#B95C49'
+NAVY='#13243A'; GOLD='#B87920'; TEAL='#087F83'; INK='#182B40'; MUTED='#526579'; GRID='#E6EDF4'; PAPER='#FFFFFF'; CORAL='#B95C49'
 colors={1:GOLD,2:TEAL}
-st.markdown('''<style>.block-container{max-width:1380px;padding-top:1.5rem;padding-bottom:2rem} .stApp{background:#F5F2EB} [data-testid="stMetric"]{background:white;border:1px solid #DCE4EC;border-radius:12px;padding:18px} [data-testid="stMetricValue"]{color:#13243A} .hero{background:#13243A;color:white;padding:28px 32px;border-radius:14px;margin-bottom:24px;display:flex;gap:22px;align-items:center}.hero small{color:#E9BB69;letter-spacing:3px}.hero h1{color:white;margin:5px 0;font-size:34px}.hero p{color:#C9D6E4;margin:0}.note{background:white;border-left:4px solid #B77918;padding:16px 20px;border-radius:5px;margin:0 0 4px;color:#182B40;line-height:1.55}.eyebrow{color:#526579;font-size:12px;font-weight:700;letter-spacing:2px;margin-top:20px} .decision{background:#EDE4D1;border:1px solid #DCC9A4;border-radius:12px;padding:18px 24px;color:#13243A}.decision small{letter-spacing:2px;font-weight:700;font-size:11px}.decision h2{margin:4px 0;color:#13243A}.decision p{margin:0;color:#526579} [data-testid='stVerticalBlockBorderWrapper']{background:#FFFEFA;border-radius:14px} .note b{font-size:10px;letter-spacing:1px;color:#8A641F} .note{background:#F5F0E5;font-size:13px;padding:12px 14px} .eyebrow{margin-top:0;color:#8A641F}  .panel-title{font-size:1.22rem!important;line-height:1.25;margin:0 0 .35rem!important;color:#13243A} [data-testid="stVerticalBlock"]{gap:.65rem} [data-testid="stMetric"]{padding:12px 16px} .hero{margin-bottom:8px;padding:22px 28px} .decision{padding:14px 20px} [data-testid="stHeading"] h3{font-size:1.05rem;color:#526579;letter-spacing:.02em} [data-testid="stButtonGroup"] button{border-radius:7px!important;min-height:34px} [data-testid="stButtonGroup"] button[aria-pressed="true"]{background:#13243A!important;color:white!important;border-color:#13243A!important} </style>''',unsafe_allow_html=True)
+st.markdown('''<style>
+:root{--rr-ink:#172B46;--rr-muted:#52657A;--rr-border:#DFE7EF;--rr-gold:#A96B16;--rr-teal:#087F83}
+.stApp{background:#F2F5F9;color:var(--rr-ink)}
+.block-container{max-width:1440px;padding:1.4rem 2rem 2.5rem}
+[data-testid="stHeader"]{background:transparent}
+[data-testid="stVerticalBlock"]{gap:.8rem}
+[data-testid="stHorizontalBlock"]{gap:1rem}
+[data-testid="stVerticalBlockBorderWrapper"],[data-testid="stVerticalBlock"][style*="border"]{border-radius:16px}
+[data-testid="stVerticalBlockBorderWrapper"]{background:#FFFFFF;border-color:var(--rr-border)!important;box-shadow:0 3px 12px #172B4608}
+[data-testid="stMetric"]{background:#FFFFFF;border:1px solid var(--rr-border);border-top:3px solid #087F83;border-radius:12px;padding:13px 17px;min-height:90px}
+[data-testid="stMetricValue"]{color:var(--rr-ink);font-size:1.9rem;font-weight:650;letter-spacing:-.04em}
+[data-testid="stMetricLabel"]{color:var(--rr-muted)}
+.hero{background:linear-gradient(115deg,#14263F 0%,#203C58 72%,#17535C 100%);color:white;padding:25px 30px;border-radius:16px;display:flex;gap:20px;align-items:center}
+.hero svg{flex-shrink:0;width:58px;height:58px}
+.hero small{color:#F2C77D;letter-spacing:2.2px;font-weight:700;font-size:11px}
+.hero h1{color:white;margin:3px 0;font-size:32px;letter-spacing:-.035em;line-height:1.15}
+.hero p{color:#D6E3EF;margin:0;font-size:13px}
+.decision{background:#E7F4F2;border:1px solid #BBDDD8;border-left:5px solid #087F83;border-radius:12px;padding:14px 20px;color:var(--rr-ink)}
+.decision small{letter-spacing:1.4px;font-weight:750;font-size:10px;color:#086B70}
+.decision h2{margin:3px 0;font-size:23px;color:var(--rr-ink);line-height:1.2}
+.decision p{margin:0;color:#34576A;font-size:13px}
+.eyebrow{color:#98621A;font-size:10px;font-weight:750;letter-spacing:1.7px;margin:0}
+.panel-title{font-size:1.18rem!important;line-height:1.3;margin:0!important;color:var(--rr-ink);letter-spacing:-.018em}
+.note{background:#F0F5FA;border-left:3px solid #527A9E;padding:11px 13px;border-radius:6px;color:#29435D;font-size:13px;line-height:1.5;margin:0}
+.note b{font-size:10px;letter-spacing:1px;color:#426788}
+.section-title{font-size:18px;font-weight:700;color:var(--rr-ink);margin:12px 0 0;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
+.section-title:after{content:"";height:1px;background:var(--rr-border);flex:1}
+[data-testid="stCaptionContainer"]{color:var(--rr-muted);font-size:12px}
+[data-testid="stButtonGroup"] button,[data-testid="stSegmentedControl"] button{border-radius:8px!important;min-height:34px;font-size:12px}
+[data-testid="stButtonGroup"] button[aria-pressed="true"],[data-testid="stSegmentedControl"] button[aria-pressed="true"],button[data-testid="stBaseButton-segmented_controlActive"]{background:#203C58!important;color:white!important;border-color:#203C58!important}
+[data-testid="stPlotlyChart"]{border-radius:8px;overflow:hidden}
+@media(max-width:700px){.block-container{padding:1rem .85rem}.hero{padding:18px;gap:12px}.hero h1{font-size:25px}.hero svg{width:44px;height:44px}.decision h2{font-size:20px}}
+</style>''',unsafe_allow_html=True)
 st.markdown('''<div class="hero"><svg width="76" height="76" viewBox="0 0 76 76"><rect width="76" height="76" rx="16" fill="#E9BB69"/><circle cx="38" cy="38" r="27" fill="none" stroke="#13243A" stroke-width="3"/><circle cx="38" cy="38" r="8" fill="#13243A"/><path d="M38 15 A23 23 0 0 1 61 38 M38 61 A23 23 0 0 1 15 38" fill="none" stroke="#13243A" stroke-width="6"/></svg><div><small>REEL &amp; RENT / RETAIL INTELLIGENCE</small><h1>The next 10 DVDs</h1><p>Inventory allocation briefing · July 2005 · Management decision</p></div></div>''',unsafe_allow_html=True)
 @st.cache_data
 def load():
@@ -19,8 +51,8 @@ def note(t):
 def heading(n,t,sub):
  st.markdown(f'<div class="eyebrow">{n} / {t}</div>',unsafe_allow_html=True)
  st.markdown(f'<h3 class="panel-title">{sub}</h3>',unsafe_allow_html=True)
-def style(f,h=290):
- f.update_layout(template='plotly_white',height=h,paper_bgcolor=PAPER,plot_bgcolor=PAPER,font=dict(family='Arial',color=INK,size=12),margin=dict(l=12,r=36,t=22,b=42),hoverlabel=dict(bgcolor=NAVY,font_color='white'),showlegend=False)
+def style(f,h=265):
+ f.update_layout(template='plotly_white',height=h,paper_bgcolor=PAPER,plot_bgcolor=PAPER,font=dict(family='Inter, Arial, sans-serif',color=INK,size=12),margin=dict(l=12,r=36,t=22,b=42),hoverlabel=dict(bgcolor=NAVY,font_color='white'),showlegend=False)
  f.update_xaxes(gridcolor=GRID,automargin=True,zeroline=False)
  f.update_yaxes(gridcolor=GRID,automargin=True,showgrid=False,zeroline=False)
  return f
@@ -47,8 +79,8 @@ def bars(frame,metric,axis,fmt,chartkey,highlight='All groups',clickable=False):
 for col,(label,value) in zip(st.columns(4),[('July checkouts',f'{r.rental_id.nunique():,}'),('Stocked copies',f'{d.inventory_id.nunique():,}'),('Idle copies',f'{d.inventory_id.nunique()-r.inventory_id.nunique():,}'),('Approved purchase','10 DVDs')]):
  col.metric(label,value)
 st.markdown(f'<div class="decision"><small>RECOMMENDED ALLOCATION</small><h2>{w.label} · 10 DVDs</h2><p>{w.rate:.3f} rentals per copy · {gap:.2f}% ahead of {a.label}</p></div>',unsafe_allow_html=True)
-st.caption('Gold = Store 1 · Teal = Store 2 · ★ = recommended allocation. July 2005.')
-st.markdown('### Market performance')
+st.markdown('<div style="font-size:12px;color:#52657A;display:flex;gap:18px;flex-wrap:wrap"><span><b style="color:#B87920">●</b> Store 1</span><span><b style="color:#087F83">●</b> Store 2</span><span>★ Recommended allocation</span><span>Finalist comparisons: gold = Family, navy = Action</span></div>',unsafe_allow_html=True)
+st.markdown('<div class="section-title">Market performance</div>',unsafe_allow_html=True)
 left,right=st.columns([1,1],gap='medium')
 with left:
  with st.container(border=True):
@@ -67,7 +99,7 @@ with right:
   f.update_xaxes(title='Rentals per stocked copy (zoomed scale)',range=[p.rate.min()-.025,p.rate.max()+.045])
   f.add_vline(x=s.rentals.sum()/s.copies.sum(),line_dash='dot',line_color=MUTED)
   select_points(f,'productivity_'+str(order))
-  st.caption('Click a dot to highlight it. Dotted line = overall utilization.')
+  st.caption('Click a dot to highlight · Dotted line: overall utilization.')
   note(f'{w.rentals} / {w.copies} = {w.rate:.3f}, versus {a.rentals} / {a.copies} = {a.rate:.3f} for {a.label}. Idle copies are included.')
 results=[]
 for v in [w,a]:
@@ -75,15 +107,15 @@ for v in [w,a]:
  films=g.groupby(['film_id','film_title']).agg(rentals=('rental_id','nunique'),copies=('inventory_id','nunique')).reset_index().sort_values(['rentals','film_title','film_id'],ascending=[False,True,True])
  top=films.head(3); hit=top.iloc[0]; rest=g[g.film_id!=hit.film_id]
  results.append(dict(label=v.label,top=top,share=100*top.rentals.sum()/v.rentals,total=v.rentals,baseline=v.rate,adjusted=rest.rental_id.nunique()/rest.inventory_id.nunique(),hit=hit,remaining_r=rest.rental_id.nunique(),remaining_c=rest.inventory_id.nunique(),color=colors[v.store_id]))
-st.markdown('### Audience and catalog')
-left,right=st.columns([5,6],gap='medium')
+st.markdown('<div class="section-title">Audience and catalog</div>',unsafe_allow_html=True)
+left,right=st.columns([4,6],gap='medium')
 with left:
  with st.container(border=True):
   heading('03','CUSTOMER REACH','Action reaches the most customers')
   st.caption('Distinct customers, not repeat visits.')
   v=s.pivot(index='store_id',columns='category_name',values='customers').reindex(index=[1,2],columns=['Action','Comedy','Family'])
   f=go.Figure(go.Heatmap(z=v.values,x=v.columns.tolist(),y=['Store 1','Store 2'],colorscale=[[0,'#F4E9D1'],[.5,'#D5B67A'],[1,'#946015']],zmin=0,zmax=float(v.values.max()),showscale=False,xgap=5,ygap=5,hovertemplate='%{y} · %{x}<br>%{z} distinct customers<extra></extra>'))
-  style(f,230)
+  style(f,270)
   f.update_xaxes(side='top',showgrid=False)
   f.update_yaxes(autorange='reversed')
   for i,store in enumerate([1,2]):
@@ -106,15 +138,15 @@ with right:
     shades.append(GOLD if i==0 else NAVY)
     details.append(int(film.rentals))
   f.add_trace(go.Bar(y=labels,x=values,orientation='h',marker_color=shades,text=[f'{n} rentals · {v:.2f}%' for n,v in zip(details,values)],textposition='outside',cliponaxis=False,customdata=details,hovertemplate='%{y}<br>%{customdata} rentals · %{x:.2f}%<extra></extra>'))
-  style(f,300)
+  style(f,270)
   f.update_layout(margin=dict(l=8,r=12,t=8,b=40),clickmode='event+select',dragmode=False)
   f.update_traces(selected=dict(marker=dict(opacity=1)),unselected=dict(marker=dict(opacity=.65)))
   f.update_yaxes(categoryorder='array',categoryarray=labels,autorange='reversed',tickfont=dict(size=11))
-  f.update_xaxes(title='Share of category rentals (%)',range=[0,max(values)*1.85],ticksuffix='%')
+  f.update_xaxes(title='Share of category rentals (%)',range=[0,max(values)*1.65],ticksuffix='%')
   st.plotly_chart(f,use_container_width=True,theme=None,key='named_titles',on_select='rerun',selection_mode='points',config={'displayModeBar':False})
   st.caption('Combined top-three share: '+ ' · '.join(f"{z['label']}: {z['share']:.2f}%" for z in results))
   note(f"Top three titles account for {results[0]['share']:.2f}% versus {results[1]['share']:.2f}% of rentals. Both catalogs have dispersed demand. Ties are ordered alphabetically.")
-st.markdown('### Investment resilience')
+st.markdown('<div class="section-title">Investment resilience</div>',unsafe_allow_html=True)
 with st.container(border=True):
  heading('05','STRESS TEST','Family retains its lead without the top film')
  exclude=st.segmented_control('Inventory scenario',['Include top films','Exclude top films'],default='Include top films',key='scenario_buttons',label_visibility='collapsed')=='Exclude top films'
