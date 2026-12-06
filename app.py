@@ -38,6 +38,41 @@ st.markdown('''<style>
 [data-testid="stButtonGroup"] button[aria-pressed="true"],[data-testid="stSegmentedControl"] button[aria-pressed="true"],button[data-testid="stBaseButton-segmented_controlActive"]{background:#203C58!important;color:white!important;border-color:#203C58!important}
 [data-testid="stPlotlyChart"]{border-radius:8px;overflow:hidden}
 @media(max-width:700px){.block-container{padding:1rem .85rem}.hero{padding:18px;gap:12px}.hero h1{font-size:25px}.hero svg{width:44px;height:44px}.decision h2{font-size:20px}}
+
+/* Responsive web layout */
+html,body{max-width:100%;overflow-x:hidden}
+.block-container{width:100%;max-width:1440px;box-sizing:border-box;padding:clamp(3.2rem,5vh,4rem) clamp(1rem,2.5vw,2.5rem) 2rem}
+[data-testid="stHorizontalBlock"]{align-items:stretch;gap:clamp(.65rem,1.3vw,1.2rem)}
+[data-testid="stColumn"]{min-width:0!important}
+[data-testid="stColumn"] > div{min-width:0}
+[data-testid="stPlotlyChart"],[data-testid="stDataFrame"]{width:100%;min-width:0;max-width:100%}
+[data-testid="stPlotlyChart"]{overflow:visible}
+[data-testid="stMetric"]{min-height:0;height:100%;box-sizing:border-box}
+[data-testid="stMetricValue"]{font-size:clamp(1.35rem,2.1vw,1.9rem)}
+[data-testid="stMetricLabel"] p{white-space:normal}
+[data-testid="stVerticalBlockBorderWrapper"]{min-width:0}
+.hero{padding:clamp(16px,2vw,28px);margin:0}
+.hero h1{font-size:clamp(24px,2.6vw,36px)}
+.hero p{line-height:1.5}
+.panel-title{overflow-wrap:anywhere}
+.note{overflow-wrap:anywhere}
+[data-testid="stButtonGroup"]{max-width:100%}
+[data-testid="stButtonGroup"] button{white-space:normal}
+@media(min-width:1001px){
+ [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stVerticalBlockBorderWrapper"]{height:100%}
+}
+@media(max-width:1000px){
+ [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(2)):not(:has(> [data-testid="stColumn"]:nth-child(3))){flex-wrap:wrap!important}
+ [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(2)):not(:has(> [data-testid="stColumn"]:nth-child(3))) > [data-testid="stColumn"]{flex:1 1 100%!important;width:100%!important}
+}
+@media(max-width:700px){
+ .block-container{padding:3.2rem .85rem 1.5rem}
+ [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(4)){flex-wrap:wrap!important}
+ [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(4)) > [data-testid="stColumn"]{flex:1 1 calc(50% - .6rem)!important;width:calc(50% - .6rem)!important;min-width:0!important}
+ .hero{align-items:flex-start}.hero small{letter-spacing:1px}.hero p{font-size:12px}
+ .decision{padding:12px 14px}.section-title{font-size:16px}
+ [data-testid="stMetric"]{padding:10px 12px}
+}
 </style>''',unsafe_allow_html=True)
 st.markdown('''<div class="hero"><svg width="76" height="76" viewBox="0 0 76 76"><rect width="76" height="76" rx="16" fill="#E9BB69"/><circle cx="38" cy="38" r="27" fill="none" stroke="#13243A" stroke-width="3"/><circle cx="38" cy="38" r="8" fill="#13243A"/><path d="M38 15 A23 23 0 0 1 61 38 M38 61 A23 23 0 0 1 15 38" fill="none" stroke="#13243A" stroke-width="6"/></svg><div><small>REEL &amp; RENT / RETAIL INTELLIGENCE</small><h1>Where to Invest in Inventory</h1><p>July 2005 rental performance · Store and category analysis · 10-copy allocation decision</p></div></div>''',unsafe_allow_html=True)
 @st.cache_data
@@ -138,11 +173,11 @@ with right:
     shades.append(GOLD if i==0 else NAVY)
     details.append(int(film.rentals))
   f.add_trace(go.Bar(y=labels,x=values,orientation='h',marker_color=shades,text=[f'{n} rentals · {v:.2f}%' for n,v in zip(details,values)],textposition='outside',cliponaxis=False,customdata=details,hovertemplate='%{y}<br>%{customdata} rentals · %{x:.2f}%<extra></extra>'))
-  style(f,270)
-  f.update_layout(margin=dict(l=8,r=12,t=8,b=40),clickmode='event+select',dragmode=False)
+  style(f,300)
+  f.update_layout(margin=dict(l=8,r=18,t=8,b=40),clickmode='event+select',dragmode=False)
   f.update_traces(selected=dict(marker=dict(opacity=1)),unselected=dict(marker=dict(opacity=.65)))
   f.update_yaxes(categoryorder='array',categoryarray=labels,autorange='reversed',tickfont=dict(size=11))
-  f.update_xaxes(title='Share of category rentals (%)',range=[0,max(values)*1.65],ticksuffix='%')
+  f.update_xaxes(title='Share of category rentals (%)',range=[0,max(values)*1.95],ticksuffix='%')
   st.plotly_chart(f,use_container_width=True,theme=None,key='named_titles',on_select='rerun',selection_mode='points',config={'displayModeBar':False})
   st.caption('Combined top-three share: '+ ' · '.join(f"{z['label']}: {z['share']:.2f}%" for z in results))
   note(f"Top three titles account for {results[0]['share']:.2f}% versus {results[1]['share']:.2f}% of rentals. Both catalogs have dispersed demand. Ties are ordered alphabetically.")
