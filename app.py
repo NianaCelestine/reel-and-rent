@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from pathlib import Path
-st.set_page_config(page_title='Reel & Rent | July 2005',page_icon='📀',layout='wide')
+st.set_page_config(page_title='Reel & Rent | Inventory Investment Analysis',page_icon='📀',layout='wide')
 NAVY='#13243A'; GOLD='#B87920'; TEAL='#087F83'; INK='#182B40'; MUTED='#526579'; GRID='#E6EDF4'; PAPER='#FFFFFF'; CORAL='#B95C49'
 colors={1:GOLD,2:TEAL}
 st.markdown('''<style>
@@ -39,7 +39,7 @@ st.markdown('''<style>
 [data-testid="stPlotlyChart"]{border-radius:8px;overflow:hidden}
 @media(max-width:700px){.block-container{padding:1rem .85rem}.hero{padding:18px;gap:12px}.hero h1{font-size:25px}.hero svg{width:44px;height:44px}.decision h2{font-size:20px}}
 </style>''',unsafe_allow_html=True)
-st.markdown('''<div class="hero"><svg width="76" height="76" viewBox="0 0 76 76"><rect width="76" height="76" rx="16" fill="#E9BB69"/><circle cx="38" cy="38" r="27" fill="none" stroke="#13243A" stroke-width="3"/><circle cx="38" cy="38" r="8" fill="#13243A"/><path d="M38 15 A23 23 0 0 1 61 38 M38 61 A23 23 0 0 1 15 38" fill="none" stroke="#13243A" stroke-width="6"/></svg><div><small>REEL &amp; RENT / RETAIL INTELLIGENCE</small><h1>The next 10 DVDs</h1><p>Inventory allocation briefing · July 2005 · Management decision</p></div></div>''',unsafe_allow_html=True)
+st.markdown('''<div class="hero"><svg width="76" height="76" viewBox="0 0 76 76"><rect width="76" height="76" rx="16" fill="#E9BB69"/><circle cx="38" cy="38" r="27" fill="none" stroke="#13243A" stroke-width="3"/><circle cx="38" cy="38" r="8" fill="#13243A"/><path d="M38 15 A23 23 0 0 1 61 38 M38 61 A23 23 0 0 1 15 38" fill="none" stroke="#13243A" stroke-width="6"/></svg><div><small>REEL &amp; RENT / RETAIL INTELLIGENCE</small><h1>Where to Invest in Inventory</h1><p>July 2005 rental performance · Store and category analysis · 10-copy allocation decision</p></div></div>''',unsafe_allow_html=True)
 @st.cache_data
 def load():
  d=pd.read_csv(Path(__file__).with_name('dvd_july_2005.csv')); d['rental_date']=pd.to_datetime(d.rental_date,errors='coerce'); return d
