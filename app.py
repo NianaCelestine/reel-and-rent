@@ -98,24 +98,21 @@ with right:
   heading('04','CATALOG DEPTH','Neither finalist depends on a few hits')
   st.caption('Share of all rentals attributable to the three leading titles.')
   f=go.Figure()
-  labels=[z['label']+(' ★' if i==0 else '') for i,z in enumerate(results)]
-  for j,shade in enumerate([GOLD,'#D5A653','#E8C991']):
-   shares=[100*z['top'].iloc[j].rentals/z['total'] for z in results]
-   names=[z['top'].iloc[j].film_title for z in results]
-   f.add_trace(go.Bar(y=labels,x=shares,orientation='h',name=f'Title {j+1}',marker_color=shade,customdata=names,text=[f'{v:.1f}%' for v in shares],textposition='inside',insidetextanchor='middle',hovertemplate='%{customdata}<br>%{x:.2f}% of all rentals<extra></extra>'))
-  style(f,230)
-  f.update_layout(barmode='stack',bargap=.55,showlegend=True,legend=dict(orientation='h',y=1.17,x=0))
-  f.update_yaxes(autorange='reversed')
-  f.update_xaxes(title='Share of all rentals (%)',range=[0,12],ticksuffix='%')
+  labels=[]; values=[]; shades=[]; details=[]
   for i,z in enumerate(results):
-   f.add_annotation(x=z['share'],y=labels[i],text=f"<b>{z['share']:.2f}%</b>",showarrow=False,xanchor='left',xshift=5)
-  show(f,'concentration_contributions')
-  st.caption('Only the top three films are plotted; the remaining titles account for over 90% of rentals.')
-  with st.expander('Inspect the six leading titles'):
-   for z in results:
-    st.markdown('**'+z['label']+'**')
-    t=z['top']
-    st.dataframe(pd.DataFrame({'Film':t.film_title,'Rentals':t.rentals,'Share':(100*t.rentals/z['total']).map(lambda x:f'{x:.2f}%')}),hide_index=True,use_container_width=True)
+   for _,film in z['top'].iterrows():
+    labels.append(('Family' if i==0 else 'Action')+' · '+film.film_title)
+    values.append(100*film.rentals/z['total'])
+    shades.append(GOLD if i==0 else NAVY)
+    details.append(int(film.rentals))
+  f.add_trace(go.Bar(y=labels,x=values,orientation='h',marker_color=shades,text=[f'{n} rentals · {v:.2f}%' for n,v in zip(details,values)],textposition='outside',cliponaxis=False,customdata=details,hovertemplate='%{y}<br>%{customdata} rentals · %{x:.2f}%<extra></extra>'))
+  style(f,300)
+  f.update_layout(margin=dict(l=8,r=12,t=8,b=40),clickmode='event+select',dragmode=False)
+  f.update_traces(selected=dict(marker=dict(opacity=1)),unselected=dict(marker=dict(opacity=.65)))
+  f.update_yaxes(categoryorder='array',categoryarray=labels,autorange='reversed',tickfont=dict(size=11))
+  f.update_xaxes(title='Share of category rentals (%)',range=[0,max(values)*1.85],ticksuffix='%')
+  st.plotly_chart(f,use_container_width=True,theme=None,key='named_titles',on_select='rerun',selection_mode='points',config={'displayModeBar':False})
+  st.caption('Combined top-three share: '+ ' · '.join(f"{z['label']}: {z['share']:.2f}%" for z in results))
   note(f"Top three titles account for {results[0]['share']:.2f}% versus {results[1]['share']:.2f}% of rentals. Both catalogs have dispersed demand. Ties are ordered alphabetically.")
 st.markdown('### Investment resilience')
 with st.container(border=True):
@@ -126,29 +123,24 @@ with st.container(border=True):
  currentgap=(results[0][key]/results[1][key]-1)*100
  chart,detail=st.columns([5,4],gap='medium')
  with chart:
-  st.caption('Rentals per stocked copy · selected scenario')
-  f=go.Figure()
-  labels=[z['label']+(' ★' if i==0 else '') for i,z in enumerate(results)]
-  vals=[z[k] for z in results for k in ['baseline','adjusted']]
-  lo=min(vals)-.004; hi=max(vals)+.009
-  for i,z in enumerate(results):
-   shade=GOLD if i==0 else NAVY
-   f.add_trace(go.Scatter(x=['All titles','Top film removed'],y=[z['baseline'],z['adjusted']],mode='lines+markers+text',name=z['label'],line=dict(color=shade,width=3),marker=dict(size=[13,7] if not exclude else [7,13],color=shade),text=[f"{z['baseline']:.4f}",f"{z['adjusted']:.4f}"],textposition='top center' if i==0 else 'bottom center',hovertemplate='%{x}<br>%{y:.4f} rentals per copy<extra></extra>'))
-  style(f,280)
-  f.update_layout(showlegend=True,legend=dict(orientation='h',y=1.15),margin=dict(l=35,r=35,t=35,b=35))
-  f.update_yaxes(range=[lo,hi],tickformat='.3f',title='Rentals per copy',showgrid=True)
-  f.update_xaxes(type='category',range=[-.3,1.3],showgrid=False)
-  f.add_vrect(x0=.72 if exclude else -.28,x1=1.28 if exclude else .28,fillcolor=GOLD,opacity=.09,line_width=0,layer='below')
-  show(f,'sensitivity_comparison')
-  st.caption('Both scenarios shown on a fixed zoomed scale. The selected scenario is shaded; its metrics appear alongside.')
+  st.caption('Selected scenario · rentals per stocked copy')
+  labels=[z['label'] for z in results]
+  f=go.Figure(go.Bar(y=labels,x=[z[key] for z in results],orientation='h',marker_color=[GOLD,NAVY],width=.38,text=[f"{z[key]:.4f}" for z in results],textposition='outside',cliponaxis=False,hovertemplate='%{y}<br>%{x:.4f} rentals per copy<extra></extra>'))
+  style(f,180)
+  f.update_layout(clickmode='event+select',dragmode=False,margin=dict(l=8,r=25,t=5,b=40))
+  f.update_traces(selected=dict(marker=dict(opacity=1)),unselected=dict(marker=dict(opacity=.65)))
+  f.update_yaxes(categoryorder='array',categoryarray=labels,autorange='reversed')
+  f.update_xaxes(range=[0,1.75],title='Rentals per stocked copy',dtick=.5)
+  st.plotly_chart(f,use_container_width=True,theme=None,key='stress_'+key,on_select='rerun',selection_mode='points',config={'displayModeBar':False})
+  st.caption('Zero-based scale preserves the true magnitude of the difference.')
  with detail:
-  st.metric('Family advantage over Action',f'{currentgap:.2f}%')
-  st.caption('Selected scenario: '+('Top film removed' if exclude else 'All titles included'))
-  for z in results:
-   rentals=z['remaining_r'] if exclude else z['total']
-   copies=z['remaining_c'] if exclude else z['remaining_c']+z['hit'].copies
-   st.markdown(f"**{z['label']}** · {z[key]:.4f}")
-   st.caption(f'{rentals} rentals / {copies} copies'+(f" · Excluded: {z['hit'].film_title}" if exclude else f" · Top film: {z['hit'].film_title}"))
+  st.metric('Family advantage · selected scenario',f'{currentgap:.2f}%')
+  st.markdown('**Recommendation unchanged: 10 DVDs to Family**')
+  st.caption('The lead is narrow in both scenarios; this test is not a forecast of incremental demand.')
+ rows=[]
+ for z in results:
+  rows.append({'Finalist':z['label'],'All titles':f"{z['baseline']:.4f}",'Top film removed':f"{z['adjusted']:.4f}",'Change':f"{100*(z['adjusted']/z['baseline']-1):+.2f}%",'Film removed':z['hit'].film_title,'Rentals / copies removed':f"{int(z['hit'].rentals)} / {int(z['hit'].copies)}",'Selected rentals / copies':f"{z['remaining_r'] if exclude else z['total']} / {z['remaining_c'] if exclude else z['remaining_c']+z['hit'].copies}"})
+ st.dataframe(pd.DataFrame(rows),hide_index=True,use_container_width=True)
  note(f"The original advantage is {gap:.2f}%; after removing both top titles and their inventory, it is {newgap:.2f}%. The selected scenario leader is {max(results,key=lambda z:z[key])['label']}.")
 st.divider(); st.subheader('Investment decision'); st.write(f'Allocate all 10 additional copies to **{w.label}**. Its inventory-adjusted demand leads the six options. The margin is small; distribute purchases across titles and monitor availability and subsequent rentals.'); st.caption('Limitations: one month of historical checkouts, no stockout or lost-demand observations, and no evidence of incremental profitability. The extract treats current inventory as July stock, as specified in the assignment.')
 with st.expander('Data quality and methodology'):
