@@ -26,14 +26,20 @@ def style(f,h=290):
  return f
 def show(f,key):
  st.plotly_chart(f,use_container_width=True,theme=None,key=key,config={'displayModeBar':'hover','displaylogo':False,'responsive':True})
-def bars(frame,metric,axis,fmt,chartkey,highlight='All groups'):
+def bars(frame,metric,axis,fmt,chartkey,highlight='All groups',clickable=False):
  labels=frame.display.tolist()
  opacity=[1 if highlight=='All groups' or highlight==l else .28 for l in frame.label]
  f=go.Figure(go.Bar(y=labels,x=frame[metric],orientation='h',marker=dict(color=frame.color,opacity=opacity),width=.58,text=[format(v,fmt) for v in frame[metric]],textposition='outside',cliponaxis=False,customdata=frame[['rentals','copies','customers']],hovertemplate='%{y}<br>%{customdata[0]} rentals · %{customdata[1]} copies<br>%{customdata[2]} distinct customers<extra></extra>'))
  style(f)
+ if clickable:
+  f.update_layout(clickmode='event+select',dragmode=False)
+  f.update_traces(selected=dict(marker=dict(opacity=1)),unselected=dict(marker=dict(opacity=.28)))
  f.update_yaxes(categoryorder='array',categoryarray=labels,autorange='reversed')
  f.update_xaxes(title=axis,range=[0,frame[metric].max()*1.25])
- show(f,chartkey)
+ if clickable:
+  st.plotly_chart(f,use_container_width=True,theme=None,key=chartkey,on_select='rerun',selection_mode='points',config={'displayModeBar':False,'displaylogo':False})
+ else:
+  show(f,chartkey)
 for col,(label,value) in zip(st.columns(4),[('July checkouts',f'{r.rental_id.nunique():,}'),('Stocked copies',f'{d.inventory_id.nunique():,}'),('Idle copies',f'{d.inventory_id.nunique()-r.inventory_id.nunique():,}'),('Approved purchase','10 DVDs')]):
  col.metric(label,value)
 st.markdown(f'<div class="decision"><small>RECOMMENDED ALLOCATION</small><h2>{w.label} · 10 DVDs</h2><p>{w.rate:.3f} rentals per copy · {gap:.2f}% ahead of {a.label}</p></div>',unsafe_allow_html=True)
@@ -42,8 +48,8 @@ left,right=st.columns(2,gap='medium')
 with left:
  with st.container(border=True):
   heading('01','DEMAND','Where are rentals highest?')
-  focus=st.selectbox('Highlight a group',['All groups']+o.label.tolist(),key='demand_focus')
-  bars(o,'rentals','July checkouts',',.0f','demand',focus)
+  st.caption('Click a bar to highlight it. Double-click empty chart space to clear the selection.')
+  bars(o,'rentals','July checkouts',',.0f','demand_click',clickable=True)
   note(f'{lead.label} leads with {lead.rentals} rentals, versus {w.rentals} for {w.label}. Volume alone does not account for inventory.')
 with right:
  with st.container(border=True):
